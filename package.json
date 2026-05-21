@@ -1,0 +1,30 @@
+{
+  "name": "mctracker-exam-prep",
+  "version": "2.0.0",
+  "description": "Production-grade, modular Meta-Cognitive exam prep tracking extension.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node build.js",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\"",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/chrome": "^0.0.306",
+    "@types/node": "^22.13.1",
+    "@typescript-eslint/eslint-plugin": "^8.59.4",
+    "@typescript-eslint/parser": "^8.59.4",
+    "eslint": "^9.19.0",
+    "jsdom": "^26.0.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "vitest": "^3.0.4"
+  },
+  "dependencies": {
+    "katex": "^0.16.47"
+  }
+}

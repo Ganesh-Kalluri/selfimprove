@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meta-Cognitive Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="popup.css" />
+    <script src="/popup/mathjax-config.js"></script>
+    <script src="/popup/marked.min.js"></script>
+    <script id="MathJax-script" async src="/popup/mathjax-tex-svg.js"></script>
+  </head>
+  <body>
+    <div class="popup-wrapper">
+      <!-- ── Header ─────────────────────────────────────────────────── -->
+      <header class="popup-header">
+        <div class="header-brand">
+          <span class="brand-icon">🧠</span>
+          <span class="brand-name">MCTracker</span>
+        </div>
+        <button id="btn-open-dashboard" class="btn-icon" title="Open Dashboard">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- ── Accuracy Banner ─────────────────────────────────────────── -->
+      <div class="accuracy-banner">
+        <div class="acc-ring-wrapper">
+          <svg class="acc-ring" viewBox="0 0 36 36">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4f8ef7" />
+                <stop offset="100%" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+            <path
+              class="acc-ring-bg"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+            />
+            <path
+              id="acc-ring-fill"
+              class="acc-ring-fill"
+              stroke-dasharray="0, 100"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+            />
+          </svg>
+          <span id="acc-pct" class="acc-pct">–%</span>
+        </div>
+        <div class="acc-stats">
+          <p class="acc-label">Today's Accuracy</p>
+          <div class="acc-chips">
+            <span class="chip chip-correct">✅ <span id="stat-correct">0</span> Correct</span>
+            <span class="chip chip-wrong">❌ <span id="stat-incorrect">0</span> Wrong</span>
+            <span class="chip chip-skip">⬜ <span id="stat-skip">0</span> Skipped</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tabs ────────────────────────────────────────────────────── -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="capture" id="tab-capture">Capture</button>
+        <button class="tab-btn" data-tab="recent" id="tab-recent">Recent</button>
+      </div>
+
+      <!-- ── TAB: Capture ────────────────────────────────────────────── -->
+      <div class="tab-panel active" id="panel-capture">
+        <!-- Section + Topic -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sel-section">Section</label>
+            <select id="sel-section" class="form-control">
+              <option value="">Select…</option>
+              <option>Quantitative Aptitude</option>
+              <option>Reasoning Ability</option>
+              <option>English Language</option>
+              <option>General Awareness</option>
+              <option>Computer Knowledge</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inp-topic">Topic</label>
+            <input
+              id="inp-topic"
+              type="text"
+              class="form-control"
+              placeholder="e.g. Profit & Loss"
+            />
+          </div>
+        </div>
+
+        <!-- Scrape Button -->
+        <button id="btn-scrape" class="btn btn-primary btn-full">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="btn-icon-svg"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          Scrape Current Page
+        </button>
+        <button
+          id="btn-debug-dom"
+          class="btn-link"
+          title="Dump page DOM classes to console for debugging"
+        >
+          🔧 Debug: Inspect Page DOM
+        </button>
+
+        <!-- Scraped Preview -->
+        <div id="scraped-preview" class="scraped-preview hidden">
+          <div class="preview-header">
+            <span class="preview-badge" id="preview-status-badge">—</span>
+            <span class="preview-speed" id="preview-speed">—</span>
+          </div>
+          <div class="preview-question" id="preview-question">—</div>
+          <div id="preview-note-images" class="note-images-preview"></div>
+          <div id="preview-solution-container" class="preview-solution-container hidden">
+            <div class="preview-solution-header">Solution</div>
+            <div id="preview-solution" class="preview-solution">—</div>
+          </div>
+          <div class="preview-answers">
+            <span class="ans-label">Your:</span>
+            <span id="preview-user-ans" class="ans-user">—</span>
+            <span class="ans-label">Correct:</span>
+            <span id="preview-correct-ans" class="ans-correct">—</span>
+          </div>
+          <div class="preview-times">
+            <span>⏱ You: <strong id="preview-user-time">—</strong></span>
+            <span>📊 Avg: <strong id="preview-avg-time">—</strong></span>
+          </div>
+        </div>
+
+        <!-- Error Tags -->
+        <div class="tag-section">
+          <label class="tag-label">Error Tag</label>
+          <div class="tag-buttons">
+            <button class="tag-btn" data-tag="C" id="tag-C" title="Conceptual Error">
+              <span class="tag-letter">C</span>
+              <span class="tag-name">Concept</span>
+            </button>
+            <button class="tag-btn" data-tag="S" id="tag-S" title="Speed Issue">
+              <span class="tag-letter">S</span>
+              <span class="tag-name">Speed</span>
+            </button>
+            <button class="tag-btn" data-tag="A" id="tag-A" title="Attention Slip">
+              <span class="tag-letter">A</span>
+              <span class="tag-name">Attention</span>
+            </button>
+            <button class="tag-btn" data-tag="G" id="tag-G" title="Guessed">
+              <span class="tag-letter">G</span>
+              <span class="tag-name">Guess</span>
+            </button>
+          </div>
+          <p class="tag-hint" id="tag-hint">Select a tag to categorize the error type.</p>
+        </div>
+
+        <!-- Note field -->
+        <div class="form-group">
+          <label for="inp-note">Note (optional)</label>
+          <textarea
+            id="inp-note"
+            class="form-control"
+            rows="2"
+            placeholder="Quick revision note…"
+          ></textarea>
+        </div>
+
+        <!-- Save Button -->
+        <button id="btn-save" class="btn btn-success btn-full" disabled>💾 Save Question</button>
+
+        <div id="save-status" class="save-status hidden"></div>
+      </div>
+
+      <!-- ── TAB: Recent ─────────────────────────────────────────────── -->
+      <div class="tab-panel" id="panel-recent">
+        <div id="recent-list" class="recent-list">
+          <div class="empty-state">
+            <span class="empty-icon">📋</span>
+            <p>No questions saved today yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="popup.ts"></script>
+  </body>
+</html>

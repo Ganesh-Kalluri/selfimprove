@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "MCTracker — Meta-Cognitive Exam Prep",
+  "version": "2.0.0",
+  "description": "Production-grade metacognitive question tracker for IBPS, SBI, and competitive exams on Testbook.",
+
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+
+  "host_permissions": [
+    "https://*.testbook.com/*",
+    "https://testbook.com/*",
+    "http://*.testbook.com/*",
+    "http://testbook.com/*"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.testbook.com/*",
+        "https://testbook.com/*",
+        "http://*.testbook.com/*",
+        "http://testbook.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://*.testbook.com/*",
+        "https://testbook.com/*",
+        "http://*.testbook.com/*",
+        "http://testbook.com/*"
+      ],
+      "js": ["interceptor.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    }
+  ],
+
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "MCTracker",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["popup/*", "dashboard/*", "libs/*"],
+      "matches": [
+        "https://*.testbook.com/*",
+        "https://testbook.com/*"
+      ]
+    }
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

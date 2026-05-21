@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCTracker — Dashboard</title>
+    <meta
+      name="description"
+      content="Meta-Cognitive Tracker Dashboard — review questions, track accuracy, export study guides."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="dashboard.css" />
+    <script src="/popup/mathjax-config.js"></script>
+    <script src="/popup/marked.min.js"></script>
+    <script src="/libs/docx.min.js"></script>
+    <script id="MathJax-script" async src="/popup/mathjax-tex-svg.js"></script>
+  </head>
+  <body>
+    <!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">🧠</span>
+        <div>
+          <div class="brand-name">MCTracker</div>
+          <div class="brand-sub">Production Dashboard</div>
+        </div>
+      </div>
+
+      <!-- Performance Card -->
+      <div class="sidebar-card">
+        <div class="card-title">Performance Index</div>
+        <div class="accuracy-big" id="acc-big">–%</div>
+        <div class="mini-stats">
+          <div class="mini-stat correct">
+            <div class="mini-num" id="s-correct">0</div>
+            <div class="mini-label">Correct</div>
+          </div>
+          <div class="mini-stat incorrect">
+            <div class="mini-num" id="s-incorrect">0</div>
+            <div class="mini-label">Wrong</div>
+          </div>
+          <div class="mini-stat skip">
+            <div class="mini-num" id="s-skip">0</div>
+            <div class="mini-label">Skipped</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter: Status -->
+      <div class="sidebar-section">
+        <div class="section-title">Filter by Status</div>
+        <div class="checkbox-group">
+          <label class="checkbox-label"
+            ><input type="checkbox" id="f-correct" value="Correct" checked />
+            <span class="checkbox-dot correct"></span> Correct</label
+          >
+          <label class="checkbox-label"
+            ><input type="checkbox" id="f-incorrect" value="Incorrect" checked />
+            <span class="checkbox-dot incorrect"></span> Incorrect</label
+          >
+          <label class="checkbox-label"
+            ><input type="checkbox" id="f-unattempted" value="Unattempted" checked />
+            <span class="checkbox-dot unattempted"></span> Unattempted</label
+          >
+        </div>
+      </div>
+
+      <!-- Filter: Error Tag -->
+      <div class="sidebar-section">
+        <div class="section-title">Filter by Error Tag</div>
+        <div class="tag-filter-group">
+          <button class="tag-filter-btn active" data-tag="">All</button>
+          <button class="tag-filter-btn" data-tag="C">C</button>
+          <button class="tag-filter-btn" data-tag="S">S</button>
+          <button class="tag-filter-btn" data-tag="A">A</button>
+          <button class="tag-filter-btn" data-tag="G">G</button>
+        </div>
+      </div>
+
+      <!-- Filter: Section -->
+      <div class="sidebar-section">
+        <div class="section-title">Filter by Section</div>
+        <select id="f-section" class="filter-select">
+          <option value="">All Sections</option>
+          <option>Quantitative Aptitude</option>
+          <option>Reasoning Ability</option>
+          <option>English Language</option>
+          <option>General Awareness</option>
+          <option>Computer Knowledge</option>
+        </select>
+      </div>
+
+      <!-- Date Range -->
+      <div class="sidebar-section">
+        <div class="section-title">Date Range</div>
+        <div class="date-row">
+          <input type="date" id="f-date-from" class="filter-select" />
+          <span style="color: var(--text-muted); font-size: 12px">to</span>
+          <input type="date" id="f-date-to" class="filter-select" />
+        </div>
+      </div>
+
+      <button id="btn-apply-filter" class="btn btn-primary btn-full">Apply Filters</button>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Export Manager Layout -->
+      <div class="sidebar-section">
+        <div class="section-title">Export Options</div>
+
+        <select id="export-scope" class="filter-select" style="margin-bottom: 8px">
+          <option value="filtered">Current Filter View</option>
+          <option value="all">All Questions</option>
+          <option value="wrong">Mistakes Only</option>
+          <option value="skipped">Skipped Only</option>
+        </select>
+
+        <select id="export-format" class="filter-select" style="margin-bottom: 12px">
+          <option value="mctdb">MCTracker Backup (.mctdb)</option>
+          <option value="docx">Custom DOCX Guide</option>
+          <option value="anki">Anki Flashcard TXT</option>
+          <option value="markdown">Markdown Document</option>
+          <option value="pdf">Print-Ready PDF</option>
+          <option value="csv">CSV Spreadsheet</option>
+          <option value="json">Raw JSON Dump</option>
+        </select>
+
+        <button id="btn-export-manager" class="btn btn-full btn-export">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Generate Export
+        </button>
+      </div>
+
+      <!-- Import Manager -->
+      <div class="sidebar-section">
+        <div class="section-title">Import Backup (.mctdb)</div>
+        <input type="file" id="import-file" accept=".mctdb" style="display: none;" />
+        <button id="btn-import-trigger" class="btn btn-full btn-secondary" style="background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); margin-bottom: 8px;">
+          📂 Select Backup File
+        </button>
+        <div id="import-filename" style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">No file selected</div>
+        <button id="btn-import-execute" class="btn btn-full btn-primary" disabled style="box-shadow: 0 4px 14px rgba(34, 197, 94, 0.2);">
+          📥 Import Database
+        </button>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="sidebar-section danger-zone">
+        <div class="section-title" style="color: var(--accent-red)">Danger Zone</div>
+        <button id="btn-clear-data" class="btn btn-danger btn-full">🗑 Clear All Data</button>
+      </div>
+    </aside>
+
+    <!-- ── Main Content ──────────────────────────────────────────────────────── -->
+    <main class="main-content">
+
+      <!-- ── STICKY ZONE: always visible while questions scroll below ── -->
+      <div class="sticky-zone">
+
+        <!-- Top Bar -->
+        <div class="topbar">
+          <div class="topbar-title">
+            <h1>Question Bank</h1>
+            <span id="q-count-badge" class="q-count-badge">0 questions</span>
+          </div>
+          <div class="topbar-actions">
+            <button id="health-badge" class="health-badge green">
+              🏥 Health: <span id="health-score">100</span>
+            </button>
+            <input type="text" id="search-input" class="search-input" placeholder="🔍 Search questions…" />
+          </div>
+        </div>
+
+        <!-- Advisory Hub Collapsible Panel -->
+        <div id="advisory-panel" class="collapsible-panel collapsed">
+          <div id="advisory-toggle" class="collapsible-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span>💡</span>
+              <span class="collapsible-title">Meta-Cognitive Study Advisor</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="collapsible-badge">Cognitive Index: <strong id="advisory-score">0</strong></span>
+              <span class="collapsible-chevron">▼</span>
+            </div>
+          </div>
+          <div class="collapsible-body">
+            <div id="advisory-hub" class="advisory-hub" style="margin:0;border:none;border-radius:0;background:transparent;">
+              <div class="advisory-icon">💡</div>
+              <div class="advisory-content">
+                <div class="advisory-title">Meta-Cognitive Study Advisor</div>
+                <div class="advisory-text" id="advisory-text">Loading recommendations...</div>
+                <div class="advisory-chips" id="advisory-focus-areas">
+                  <span class="advisory-chip">Analyzing performance...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Collapsible Panel -->
+        <div id="analytics-panel" class="collapsible-panel collapsed">
+          <div id="analytics-toggle" class="collapsible-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span>📊</span>
+              <span class="collapsible-title">Performance Analytics</span>
+            </div>
+            <span class="collapsible-chevron">▼</span>
+          </div>
+          <div class="collapsible-body">
+            <div class="analytics-row">
+              <div class="analytics-card" id="ana-trend">
+                <div class="ana-title">7-Day Accuracy Trend</div>
+                <div class="trend-bars-container" id="trend-bars-container"></div>
+              </div>
+              <div class="analytics-card">
+                <div class="ana-title">Error Tag Distribution</div>
+                <div class="tag-dist" id="tag-dist"></div>
+              </div>
+              <div class="analytics-card">
+                <div class="ana-title">Section Breakdown</div>
+                <div id="section-breakdown" class="section-breakdown"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wellbeing Panel -->
+        <div id="wellbeing-panel" class="wellbeing-panel collapsed">
+          <div id="wellbeing-toggle" class="wellbeing-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span>🧘</span>
+              <span class="wellbeing-title">Screen-Time &amp; Wellbeing Advisor</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span id="session-badge" class="session-badge">Session: 00:00:00</span>
+              <span class="wellbeing-chevron">▼</span>
+            </div>
+          </div>
+          <div class="wellbeing-body">
+            <div class="usage-charts-row">
+              <div class="usage-card">
+                <div class="usage-title">Today's Focus Time</div>
+                <div id="today-time-big" class="usage-big">0m</div>
+              </div>
+              <div class="usage-card">
+                <div class="usage-title">Weekly Trends</div>
+                <div id="weekly-bars" class="trend-bars-container"></div>
+              </div>
+              <div class="usage-card">
+                <div class="usage-title">Monthly Trends</div>
+                <div id="monthly-bars" class="trend-bars-container"></div>
+              </div>
+            </div>
+            <div class="wellbeing-settings">
+              <label class="wellbeing-toggle-label">
+                <input type="checkbox" id="wb-enabled" checked /> Enable Active Wellbeing Alerts &amp; Reminders
+              </label>
+              <div class="wb-intervals">
+                <label>Hydration Break:
+                  <select id="wb-hydration-interval">
+                    <option value="20">Every 20 mins</option>
+                    <option value="30" selected>Every 30 mins</option>
+                    <option value="45">Every 45 mins</option>
+                    <option value="60">Every 60 mins</option>
+                  </select>
+                </label>
+                <label>Eye Break (20-20-20):
+                  <select id="wb-eye-interval">
+                    <option value="20" selected>Every 20 mins</option>
+                    <option value="30">Every 30 mins</option>
+                    <option value="45">Every 45 mins</option>
+                    <option value="60">Every 60 mins</option>
+                  </select>
+                </label>
+                <label>Posture Check:
+                  <select id="wb-posture-interval">
+                    <option value="15">Every 15 mins</option>
+                    <option value="30" selected>Every 30 mins</option>
+                    <option value="45">Every 45 mins</option>
+                    <option value="60">Every 60 mins</option>
+                  </select>
+                </label>
+                <label>Daily Screen-Time Limit:
+                  <select id="wb-daily-limit">
+                    <option value="60">1 Hour</option>
+                    <option value="120" selected>2 Hours</option>
+                    <option value="180">3 Hours</option>
+                    <option value="240">4 Hours</option>
+                    <option value="300">5 Hours</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.sticky-zone -->
+
+      <!-- ── SCROLL ZONE: questions scroll independently below ── -->
+      <div class="scroll-zone">
+
+        <!-- Question List -->
+        <div id="question-list" class="question-list">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading questions…</p>
+          </div>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div id="pagination-bar" class="pagination-bar">
+          <button id="btn-page-prev" class="btn btn-secondary" style="padding:6px 12px;">← Previous</button>
+          <span id="page-info" class="pagination-info">Page 1 of 1 (0 items)</span>
+          <button id="btn-page-next" class="btn btn-secondary" style="padding:6px 12px;">Next →</button>
+        </div>
+
+      </div><!-- /.scroll-zone -->
+
+    </main>
+
+    <!-- ── Question Detail Modal ─────────────────────────────────────────────── -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal" id="modal">
+        <div class="modal-header">
+          <div class="modal-header-info">
+            <span id="modal-status-badge" class="preview-badge">—</span>
+            <span id="modal-speed" class="modal-speed">—</span>
+            <span id="modal-difficulty" class="modal-difficulty">—</span>
+          </div>
+          <button id="modal-close" class="modal-close-btn">✕</button>
+        </div>
+
+        <div class="modal-section-row">
+          <span class="modal-meta-label">Section:</span>
+          <span id="modal-section" class="modal-meta-value">—</span>
+          <span class="modal-meta-label">Topic:</span>
+          <span id="modal-topic" class="modal-meta-value">—</span>
+          <span class="modal-meta-label">Date:</span>
+          <span id="modal-date" class="modal-meta-value">—</span>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-label">Question</div>
+          <div id="modal-question" class="modal-question-text">—</div>
+
+          <div id="modal-solution-container" class="modal-solution-container hidden">
+            <div class="modal-label" style="color: var(--accent-blue)">Solution</div>
+            <div id="modal-solution" class="modal-solution-text">—</div>
+          </div>
+
+          <div class="modal-answers">
+            <div class="modal-ans-box user">
+              <div class="modal-label">Your Answer</div>
+              <div id="modal-user-ans">—</div>
+            </div>
+            <div class="modal-ans-box correct">
+              <div class="modal-label">Correct Answer</div>
+              <div id="modal-correct-ans">—</div>
+            </div>
+          </div>
+
+          <div class="modal-times">
+            <span>⏱ Your Time: <strong id="modal-user-time">—</strong></span>
+            <span>📊 Avg Time: <strong id="modal-avg-time">—</strong></span>
+          </div>
+
+          <!-- Edit Tag inline -->
+          <div class="modal-tag-section">
+            <div class="modal-label">Error Tag</div>
+            <div class="tag-buttons-modal" id="modal-tag-buttons">
+              <button class="tag-btn-modal" data-tag="C"><span>C</span> Concept</button>
+              <button class="tag-btn-modal" data-tag="S"><span>S</span> Speed</button>
+              <button class="tag-btn-modal" data-tag="A"><span>A</span> Attention</button>
+              <button class="tag-btn-modal" data-tag="G"><span>G</span> Guess</button>
+            </div>
+          </div>
+
+          <div class="modal-label" style="margin-top: 10px">Note</div>
+          <div id="modal-note-images" class="note-images-preview"></div>
+          <textarea
+            id="modal-note"
+            class="modal-note"
+            placeholder="Revision note…"
+            rows="2"
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button id="modal-save" class="btn btn-primary">Save Changes</button>
+          <button id="modal-delete" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger modal (hidden by default) -->
+    <div id="danger-modal-overlay" class="modal-overlay hidden">
+      <div class="modal danger-modal" style="max-width: 520px; border-left: 4px solid var(--accent-red);">
+        <div class="modal-header" style="border-bottom: 1px solid rgba(239, 68, 68, 0.2)">
+          <h3 style="color: var(--accent-red); display: flex; align-items: center; gap: 8px;">⚠️ Permanent Data Deletion</h3>
+          <button id="btn-danger-close" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <p>The following will be <strong>permanently deleted</strong> and cannot be recovered:</p>
+          <ul style="margin: 10px 0 20px 20px; line-height: 1.6; color: var(--text-light);">
+            <li>All saved questions and answer data</li>
+            <li>All embedded images and diagrams</li>
+            <li>All analytics and performance history</li>
+            <li>All session and wellbeing data</li>
+            <li>All error tags and personal notes</li>
+            <li>All study sessions and logs</li>
+          </ul>
+          <p style="margin-bottom: 15px; color: var(--text-muted); font-size: 0.9rem;">
+            A backup snapshot will be automatically created before deletion.
+          </p>
+          <div class="danger-confirm-row" style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Type <code>DELETE</code> to confirm:</label>
+            <input id="danger-confirm-input" class="filter-select" type="text" placeholder="Type DELETE here..." autocomplete="off" style="width: 100%; box-sizing: border-box; padding: 8px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); color: var(--text-light); border-radius: 4px;" />
+          </div>
+          <div id="danger-countdown" class="danger-countdown hidden" style="text-align: center; margin-bottom: 20px; padding: 10px; background: rgba(239, 68, 68, 0.1); border-radius: 6px;">
+            <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-red); margin-bottom: 5px;" id="countdown-num">5</div>
+            <span style="font-size: 0.95rem;">Deleting in <strong id="countdown-sec">5</strong> seconds…</span>
+            <div style="margin-top: 10px;">
+              <button id="btn-cancel-countdown" class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.85rem;">Cancel Deletion</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button id="btn-danger-cancel" class="btn btn-secondary">Cancel</button>
+          <button id="btn-danger-confirm" class="btn btn-danger" disabled style="background: var(--accent-red); border-color: var(--accent-red);">
+            Create Backup & Delete All
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conflict modal (hidden by default) -->
+    <div id="conflict-modal-overlay" class="modal-overlay hidden">
+      <div class="modal conflict-modal" style="max-width: 480px;">
+        <div class="modal-header">
+          <h3>⚡ Import Conflicts Detected</h3>
+        </div>
+        <div class="modal-body">
+          <p id="conflict-summary" style="margin-bottom: 15px; font-weight: 500;"></p>
+          <div class="conflict-strategy-row" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 6px; border: 1px solid var(--border-color);">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="radio" name="conflict-strategy" value="skip" checked /> Skip existing (keep yours)
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="radio" name="conflict-strategy" value="overwrite" /> Overwrite with imported
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="radio" name="conflict-strategy" value="keep-both" /> Keep both (duplicate IDs renamed)
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button id="btn-conflict-cancel" class="btn btn-secondary">Cancel Import</button>
+          <button id="btn-conflict-proceed" class="btn btn-primary">Proceed</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health modal (hidden by default) -->
+    <div id="health-modal-overlay" class="modal-overlay hidden">
+      <div class="modal health-modal" style="max-width: 500px;">
+        <div class="modal-header">
+          <h3>🏥 Database Health Report</h3>
+          <button id="health-modal-close" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="health-score-display" style="text-align: center; margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px;">
+            <div id="health-score-big" style="font-size: 3.5rem; font-weight: bold; background: linear-gradient(135deg, #10b981, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">100</div>
+            <div class="health-score-label" style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">Health Score</div>
+          </div>
+          <div id="health-issues-list" class="health-issues-list" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; font-size: 0.9rem;"></div>
+          <div class="health-footer" style="display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
+            <button id="btn-recheck-health" class="btn btn-secondary">↻ Re-check</button>
+            <button id="btn-repair-db" class="btn btn-primary">🔧 Auto-Repair Database</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wellbeing reminder toast (non-intrusive, bottom-left) -->
+    <div id="wellbeing-reminder-toast" class="wellbeing-reminder-toast hidden">
+      <span id="reminder-icon">💧</span>
+      <span id="reminder-message">Stay hydrated! Take a sip of water.</span>
+      <button id="reminder-dismiss">✓</button>
+    </div>
+
+    <!-- Toast notification container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script type="module" src="dashboard.ts"></script>
+  </body>
+</html>
